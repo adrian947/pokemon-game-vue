@@ -1,47 +1,74 @@
 import pokemonApi from "@/api/pokemonApi";
 
-function gePokemons() {
-  const pokemonsArr = Array.from(Array(650));
+export const GENERATIONS = [
+  { id: "all", label: "Todas", range: [1, 1025] },
+  { id: "1", label: "I", region: "Kanto", range: [1, 151] },
+  { id: "2", label: "II", region: "Johto", range: [152, 251] },
+  { id: "3", label: "III", region: "Hoenn", range: [252, 386] },
+  { id: "4", label: "IV", region: "Sinnoh", range: [387, 493] },
+  { id: "5", label: "V", region: "Teselia", range: [494, 649] },
+  { id: "6", label: "VI", region: "Kalos", range: [650, 721] },
+  { id: "7", label: "VII", region: "Alola", range: [722, 809] },
+  { id: "8", label: "VIII", region: "Galar", range: [810, 905] },
+  { id: "9", label: "IX", region: "Paldea", range: [906, 1025] },
+];
 
-  return pokemonsArr.map((_, index) => index + 1);
+export const TYPE_NAMES = {
+  normal: "Normal",
+  fire: "Fuego",
+  water: "Agua",
+  grass: "Planta",
+  electric: "Eléctrico",
+  ice: "Hielo",
+  fighting: "Lucha",
+  poison: "Veneno",
+  ground: "Tierra",
+  flying: "Volador",
+  psychic: "Psíquico",
+  bug: "Bicho",
+  rock: "Roca",
+  ghost: "Fantasma",
+  dragon: "Dragón",
+  dark: "Siniestro",
+  steel: "Acero",
+  fairy: "Hada",
+};
+
+function randomUniqueIds([min, max], count) {
+  const ids = new Set();
+  while (ids.size < count) {
+    ids.add(Math.floor(Math.random() * (max - min + 1)) + min);
+  }
+  return [...ids];
 }
 
-async function getPokemonsOptions() {
-  const mixedPokemons = gePokemons().sort(() => Math.random() - 0.5);
-
-  const pokemonsNames = await getPokemonsNames(mixedPokemons.splice(0, 4));
-
-  return pokemonsNames;
+function prettifyName(name) {
+  return name
+    .split("-")
+    .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
+    .join(" ");
 }
 
-async function getPokemonsNames([a, b, c, d]) {
-  const promiseArr = [
-    pokemonApi.get(`${a}`),
-    pokemonApi.get(`${b}`),
-    pokemonApi.get(`${c}`),
-    pokemonApi.get(`${d}`),
-  ];
-
-  const [p1, p2, p3, p4] = await Promise.all(promiseArr);
-
-  return [
-    {
-      name: p1.data.name,
-      id: p1.data.id,
-    },
-    {
-      name: p2.data.name,
-      id: p2.data.id,
-    },
-    {
-      name: p3.data.name,
-      id: p3.data.id,
-    },
-    {
-      name: p4.data.name,
-      id: p4.data.id,
-    },
-  ];
+function toPokemon({ id, name, types, sprites }) {
+  return {
+    id,
+    name: prettifyName(name),
+    types: types.map(({ type }) => type.name),
+    image:
+      sprites.other?.["official-artwork"]?.front_default ||
+      sprites.other?.home?.front_default ||
+      sprites.front_default,
+  };
 }
 
-export default getPokemonsOptions;
+async function getPokemonOptions(generationId = "all", count = 4) {
+  const generation =
+    GENERATIONS.find(({ id }) => id === generationId) || GENERATIONS[0];
+
+  const ids = randomUniqueIds(generation.range, count);
+  const responses = await Promise.all(ids.map((id) => pokemonApi.get(`${id}`)));
+
+  return responses.map(({ data }) => toPokemon(data));
+}
+
+export default getPokemonOptions;

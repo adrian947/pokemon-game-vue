@@ -42,18 +42,20 @@ function randomUniqueIds([min, max], count) {
   return [...ids];
 }
 
-function prettifyName(name) {
+export function prettifyName(name) {
   return name
     .split("-")
     .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
     .join(" ");
 }
 
-function toPokemon({ id, name, types, sprites }) {
+export function toPokemon({ id, name, types, sprites, height, weight }) {
   return {
     id,
     name: prettifyName(name),
     types: types.map(({ type }) => type.name),
+    height, // decímetros
+    weight, // hectogramos
     image:
       sprites.other?.["official-artwork"]?.front_default ||
       sprites.other?.home?.front_default ||

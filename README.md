@@ -23,6 +23,16 @@ Un juego de adivinanzas hecho con Vue 3 y la [PokéAPI](https://pokeapi.co).
 4. Si acertaste, sube tu **racha**. Si no, vuelve a cero.
 5. Apretá **Siguiente Pokémon** (o `Enter`) y seguí jugando.
 
+### 🧩 Pokédle
+
+Elegí el cartucho **Pokédle** arriba de la consola y descubrí el Pokémon secreto en **6 intentos**.
+
+1. Escribí un nombre y elegilo de la lista (flechas y `Enter`, o clic).
+2. Cada intento compara tipos, generación, altura y peso con el secreto.
+3. Usá las pistas: `✓` correcto, `⇄` el tipo está en la otra posición, `✕` incorrecto, `▲` el secreto tiene más, `▼` tiene menos.
+
+El filtro por generación también limita al Pokémon secreto. Cada juego guarda su propio récord.
+
 ## ✨ Qué trae
 
 | | |
@@ -88,17 +98,23 @@ src/
 ├── api/
 │   └── pokemonApi.js          # Cliente axios apuntando a la PokéAPI
 ├── components/
+│   ├── GameConsole.vue        # Carcasa, marcador y créditos compartidos
+│   ├── GameResult.vue         # Resultado y botón para seguir
 │   ├── GenerationPicker.vue   # Selector de generación (I a IX)
+│   ├── PokedleBoard.vue       # Tablero de intentos y pistas
 │   ├── PokemonImage.vue       # Pantalla LCD: silueta, revelado, tipos, carga y error
-│   └── PokemonOptions.vue     # Las cuatro opciones con estado correcto/incorrecto
+│   ├── PokemonOptions.vue     # Las cuatro opciones con estado correcto/incorrecto
+│   └── PokemonSearch.vue      # Buscador con autocompletado
 ├── css/
 │   ├── animations.css         # Animaciones compartidas y reduced-motion
 │   └── styles.css             # Variables de color, tipografía y colores por tipo
 ├── helpers/
-│   └── getPokemonOptions.js   # Generaciones, IDs al azar y normalización de datos
+│   ├── getPokemonOptions.js   # Generaciones, IDs al azar y normalización de datos
+│   └── pokedle.js             # Búsqueda y comparación de intentos
 ├── pages/
-│   └── PokemonPage.vue        # Lógica del juego, marcador y teclado
-├── App.vue
+│   ├── PokedlePage.vue        # Lógica de Pokédle
+│   └── PokemonPage.vue        # Lógica de la silueta y teclado
+├── App.vue                    # Selector de juego
 └── main.js
 ```
 

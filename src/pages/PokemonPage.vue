@@ -151,8 +151,6 @@ export default {
 
       try {
         const options = await getPokemonOptions(this.generation);
-        if (requestId !== this.requestId) return;
-
         this.pokemonArr = options;
         this.pokemon = options[Math.floor(Math.random() * options.length)];
       } catch {

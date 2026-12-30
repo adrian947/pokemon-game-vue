@@ -37,7 +37,7 @@ export const TYPE_NAMES = {
 function randomUniqueIds([min, max], count) {
   const ids = new Set();
   while (ids.size < count) {
-    ids.add(Math.floor(Math.random() * (max - min + 1)) + min);
+    ids.add(Math.floor(Math.random() * (max - min)) + min);
   }
   return [...ids];
 }
